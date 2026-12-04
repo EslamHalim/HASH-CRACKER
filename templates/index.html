@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Hash Cracker · Offline hash lab</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">#</span><span>HASH CRACKER<small>OFFLINE SECURITY LAB</small></span></a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav>
+      <a class="nav-link" href="#audit"><span aria-hidden="true">01</span> Configure audit</a>
+      <a class="nav-link" href="#activity"><span aria-hidden="true">02</span> Live activity</a>
+      <a class="nav-link" href="#history"><span aria-hidden="true">03</span> Session history</a>
+    </nav>
+  </aside>
+
+  <main id="main">
+    <header class="page-header">
+      <div><p class="eyebrow">SECURITY WORKSPACE / HASH ANALYSIS</p><h1>Offline hash audit<span class="accent">.</span></h1><p class="muted">A controlled environment for testing hashes you are authorized to audit.</p></div>
+      <span id="connection-badge" class="badge">Locked</span>
+    </header>
+
+    <section class="panel access-panel" aria-labelledby="access-heading">
+      <div><p class="eyebrow">LOCAL ACCESS</p><h2 id="access-heading">Unlock your workspace</h2><p id="token-help" class="muted">Paste the access token printed in your terminal. It stays in this tab’s memory only.</p></div>
+      <form id="login-form" class="login-form" autocomplete="off">
+        <div class="field"><label for="access-token">Access token</label><input id="access-token" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="token-help" required placeholder="Terminal access token"></div>
+        <button type="submit" id="connect-button" class="button primary">Unlock</button>
+        <button type="button" id="lock-button" class="button secondary" hidden>Lock workspace</button>
+      </form>
+    </section>
+    <p id="notice" class="notice" role="status" aria-live="polite">Enter your token to load local wordlists and session history.</p>
+
+    <section class="stats-grid" aria-label="Current audit summary">
+      <article class="stat-card"><span class="small-label">CANDIDATES TESTED</span><strong id="stat-tested">—</strong><span id="stat-duplicates" class="muted">Duplicates skipped: —</span></article>
+      <article class="stat-card"><span class="small-label">AUDIT SPEED</span><strong id="stat-rate">—</strong><span id="rate-label" class="muted">Current candidates / second</span></article>
+      <article class="stat-card"><span class="small-label">ELAPSED TIME</span><strong id="stat-time">—</strong><span class="muted">Seconds</span></article>
+      <article class="stat-card"><span class="small-label">SESSION STATE</span><strong id="stat-status" class="stat-state">Locked</strong><span class="muted">One active job at a time</span></article>
+      <article class="stat-card"><span class="small-label">TOTAL RAW RECORDS</span><strong id="stat-total">—</strong><span class="muted">Includes duplicate records</span></article>
+      <article class="stat-card"><span class="small-label">REMAINING</span><strong id="stat-remaining">—</strong><span class="muted">Excludes tested + skipped</span></article>
+      <article class="stat-card"><span class="small-label">ESTIMATED TIME LEFT</span><strong id="stat-eta">—</strong><span class="muted">Seconds · live estimate</span></article>
+      <article class="stat-card"><span class="small-label">COMPLETION</span><strong id="stat-percent">—</strong><span class="muted">Tested + skipped / total</span></article>
+    </section>
+
+    <div class="work-grid">
+      <section id="audit" class="panel" aria-labelledby="audit-heading">
+        <div class="section-heading"><div><p class="eyebrow">01 / SETUP</p><h2 id="audit-heading">Configure an audit</h2></div><span class="badge subtle">Offline only</span></div>
+        <form id="audit-form" autocomplete="off">
+          <fieldset id="audit-fields" disabled>
+            <legend class="sr-only">Audit settings</legend>
+            <div class="field"><div class="label-row"><label for="target-hash">Target hash</label><button id="identify-button" type="button" class="text-button">Identify format</button></div><textarea id="target-hash" rows="3" maxlength="256" required spellcheck="false" autocapitalize="none" placeholder="Paste a supported hexadecimal hash"></textarea><p id="identification" class="field-help" role="status">Format is detected automatically as you paste or type a complete hash — a hint, not proof of the algorithm.</p></div>
+            <div class="two-columns"><div class="field"><label for="algorithm">Detected algorithm</label><select id="algorithm" disabled aria-describedby="algorithm-help"><option value="">Detected automatically from the hash</option></select><p id="algorithm-help" class="field-help">Set automatically from the hash above — not manually selectable.</p></div><div class="field"><label for="workers">Workers</label><input id="workers" type="number" min="1" max="32" step="1" value="4" required><p class="field-help">Bounded local worker count.</p></div></div>
+            <div class="field"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="8192" step="1" value="1024" required aria-describedby="batch-help"><p id="batch-help" class="field-help">Candidates per bounded worker batch. Default 1,024; maximum 8,192. Batch bytes remain bounded.</p></div>
+            <fieldset class="mode-fieldset"><legend>Audit method</legend><div class="mode-switch"><label><input type="radio" name="mode" value="dictionary" checked><span>Dictionary</span></label><label><input type="radio" name="mode" value="brute_force"><span>Bounded brute force</span></label></div></fieldset>
+            <fieldset id="dictionary-settings">
+              <legend class="sr-only">Dictionary settings</legend>
+              <div class="field"><label for="wordlist">Local wordlist</label><select id="wordlist" required><option value="">Unlock to load wordlists</option></select><p class="field-help">Only approved .txt files in the configured wordlist folder. No uploads or server paths. An additional streaming pass counts exact raw records before testing; no dictionary file-size or record-count cap.</p></div>
+              <label class="check-row"><input id="deduplicate" type="checkbox" checked><span>Skip duplicate candidates in a bounded recent window <small>On by default, not whole-file deduplication. Raw totals include duplicates; skipped duplicates advance completion without being tested again.</small></span></label>
+            </fieldset>
+            <fieldset id="brute-settings" disabled hidden>
+              <legend class="sr-only">Bounded brute-force settings</legend>
+              <p class="warning">Small lab searches only. The full search space must fit the candidate cap; the time limit may stop it earlier.</p>
+              <div class="field"><label for="charset">Character set</label><input id="charset" type="text" value="abc123" required spellcheck="false" maxlength="128"><p class="field-help">Literal characters, not a character range or pattern.</p></div>
+              <div class="two-columns"><div class="field"><label for="min-length">Minimum length</label><input id="min-length" type="number" min="0" max="12" step="1" value="1" required></div><div class="field"><label for="max-length">Maximum length</label><input id="max-length" type="number" min="0" max="12" step="1" value="3" required></div></div>
+              <div class="two-columns"><div class="field"><label for="max-candidates">Candidate cap</label><input id="max-candidates" type="number" min="1" max="7000000" step="1" value="100000" required></div><div class="field"><label for="max-seconds">Time limit (seconds)</label><input id="max-seconds" type="number" min="1" max="300" step="1" value="10" required></div></div>
+              <p id="brute-cardinality" class="preflight" role="status" aria-live="polite">Exact search space is calculated locally before starting.</p>
+              <label class="check-row"><input id="brute-confirmed" type="checkbox" required><span>I explicitly confirm this bounded brute-force search.</span></label>
+            </fieldset>
+            <div class="consent-box"><label class="check-row"><input id="authorized" type="checkbox" required><span>I own this hash or have explicit permission to audit it.</span></label><label class="check-row"><input id="store-candidate" type="checkbox" checked><span>Log the recovered password (Plaintext : Hash) in this audit record <small>On by default, matching standard offline-audit practice (like a cracking tool's pot file). Stored locally in SQLite. Uncheck to keep this record's password out of storage entirely.</small></span></label></div>
+            <button id="start-button" class="button primary full-width" type="submit">Start authorized audit <span aria-hidden="true">→</span></button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section id="activity" class="panel activity-panel" aria-labelledby="activity-heading">
+        <div class="section-heading"><div><p class="eyebrow">02 / MONITOR</p><h2 id="activity-heading">Live activity</h2></div><span id="job-badge" class="badge subtle">Idle</span></div>
+        <div class="activity-visual" aria-hidden="true"><div class="activity-ring"><span>#</span></div><p>LOCAL AUDIT ENGINE</p></div>
+        <div class="label-row"><label for="job-progress">Search progress</label><span id="progress-label" class="muted">Waiting for an audit</span></div>
+        <progress id="job-progress" value="0" max="100">0%</progress>
+        <p id="count-progress" class="field-help count-progress" role="status" hidden></p>
+        <p class="field-help">Dictionary total means raw records, including duplicates. Completion counts tested + duplicates skipped; remaining excludes both. Brute-force total counts generated candidates. ETA is unknown while counting or paused and after an incomplete stop.</p>
+        <p id="job-message" class="field-help" role="status">Unlock the workspace and configure an authorized audit.</p>
+        <button id="stop-button" type="button" class="button secondary full-width" disabled>Stop current audit</button>
+        <div class="result-block"><p class="eyebrow">CURRENT RESULT</p><div class="label-row"><h3>Recovered candidate <span id="found-badge" class="badge found" hidden>✓ FOUND</span></h3><div class="button-row"><button id="copy-hash" type="button" class="button small secondary" disabled>Copy hash</button><button id="copy-password" type="button" class="button small secondary" disabled>Copy password</button></div></div><pre id="recovered-candidate" class="candidate" aria-live="polite">No recovered candidate</pre><p id="result-detail" class="field-help">Stored locally in SQLite by default (uncheck the box above to opt out per audit). Shown here live; history views and exported reports still omit it.</p></div>
+              </section>
+    </div>
+
+    <section id="history" class="panel history-panel" aria-labelledby="history-heading">
+      <div class="section-heading"><div><p class="eyebrow">03 / RECORDS</p><h2 id="history-heading">Session history <span id="history-count" class="count">0</span></h2></div><div class="button-row"><button id="refresh-history" class="button small secondary" type="button" disabled>Refresh</button><button id="export-csv" class="button small secondary" type="button" disabled>Export CSV</button><button id="export-pdf" class="button small secondary" type="button" disabled>Export PDF</button><button id="clear-history" class="button small danger" type="button" disabled>Clear history</button></div></div>
+      <label class="check-row"><input id="export-include-candidates" type="checkbox" disabled><span>Include recovered password (Plaintext : Hash) in the next export <small>Off by default — keeps every export safe to share. Check this only for data you own or are authorized to audit; the downloaded file then becomes sensitive.</small></span></label>
+      <p class="field-help">Latest 100 sessions. Exports include the displayed history; clearing deletes all stored sessions.</p>
+      <div class="table-wrap"><table><caption class="sr-only">Saved offline audit sessions</caption><thead><tr><th scope="col">Created</th><th scope="col">Algorithm / method</th><th scope="col">Target hash</th><th scope="col">Status</th><th scope="col">Tested</th><th scope="col">Actions</th></tr></thead><tbody id="history-body"><tr><td colspan="6" class="empty-state">Unlock your workspace to view saved sessions.</td></tr></tbody></table></div>
+    </section>
+    <footer>HASH CRACKER <span>Authorized offline lab use only · Access is limited to this machine</span></footer>
+  </main>
+  <dialog id="session-dialog" aria-labelledby="session-heading"><div class="section-heading"><h2 id="session-heading">Session details</h2><button id="close-dialog" class="button small secondary" type="button">Close</button></div><pre id="session-details"></pre></dialog>
+</body>
+</html>

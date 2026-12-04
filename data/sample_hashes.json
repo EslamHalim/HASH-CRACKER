@@ -1,0 +1,47 @@
+{
+  "notice": "Fictional offline lab examples only. Never real credentials.",
+  "records": [
+    {
+      "label": "fictional-lab-1",
+      "algorithm": "md5",
+      "password": "Lab-Orbit!27",
+      "hash": "455259336df9db3baefea670bc68e410"
+    },
+    {
+      "label": "fictional-lab-2",
+      "algorithm": "sha1",
+      "password": "CopperKite#42",
+      "hash": "c0a49413b7ba7d29fb83ad085f751e4ba8569642"
+    },
+    {
+      "label": "fictional-lab-3",
+      "algorithm": "sha256",
+      "password": "CedarQuartz_73",
+      "hash": "cedc3b64fa6991cb2b48811e0492741483b087375d06fdb9fcee4f542864a853"
+    },
+    {
+      "label": "fictional-lab-4",
+      "algorithm": "sha512",
+      "password": "SilverComet@19",
+      "hash": "92d62de6ea65269ea75b711085f89167225a7d66c2c3f678db0e8c79ef3cccd0966cf7bc55a02c4193f857be85732e3a346ae26172e6e2a4c792c0b497187d88"
+    },
+    {
+      "label": "fictional-lab-5",
+      "algorithm": "ntlm",
+      "password": "FictionalLab!58",
+      "hash": "ef08b325aaed142e565d0c495cd9d15a"
+    },
+    {
+      "label": "fictional-lab-6",
+      "algorithm": "sha256",
+      "password": "\u0645\u062e\u062a\u0628\u0631-\u0646\u062c\u0645\u0629-27",
+      "hash": "3120d38f763bb273fd3afd823fcfc2f5a7150c796ba9750ddb3a26bcaf1d9613"
+    },
+    {
+      "label": "fictional-lab-7",
+      "algorithm": "ntlm",
+      "password": "Labo-\u96ea-\ud834\udd1e",
+      "hash": "a054f7cdb795750a04ff8b25e942ea70"
+    }
+  ]
+}
